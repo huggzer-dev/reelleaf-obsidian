@@ -1,0 +1,10 @@
+{
+  "id": "reelleaf",
+  "name": "映页 ReelLeaf",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "把公开网页、图片和音视频整理成 Markdown 笔记，安全同步到你的 Obsidian 库。",
+  "author": "映页 ReelLeaf",
+  "authorUrl": "https://reelleaf.huggzer.cn",
+  "isDesktopOnly": true
+}
