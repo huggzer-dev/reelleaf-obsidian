@@ -1,42 +1,60 @@
-# 映页 ReelLeaf
+# ReelLeaf (映页)
 
-把公开网页、图片和音视频整理成 Markdown 笔记，安全同步到你的 Obsidian 库。
+Turn public web pages, images, and videos into Markdown notes, securely synced to your vault.
+
+ReelLeaf is a content-capture service: you send public links or images you are entitled to save to ReelLeaf in WeChat, and it extracts, transcribes, and organizes them into structured Markdown. This plugin securely delivers notes from your cloud inbox into your local vault.
+
+## Features
+
+- **Automatic sync**: pulls ready notes from your cloud inbox on startup, then every 5 minutes, with exponential-backoff retry when the network recovers.
+- **Safe writes**: notes go to `映页/YYYY-MM-DD/` and attachments to `映页/_attachments/`. Existing notes are never overwritten; conflicts get a task suffix.
+- **Attachment verification**: every image attachment is SHA-256 verified before it is written to your vault.
+- **Idempotent delivery**: re-syncing the same cloud note is recognized as already delivered — no duplicates, no clobbering your local edits.
+- **Privacy boundary**: the access token stays in local plugin data only and is never displayed or uploaded. The web app never receives your OpenID, UnionID, or phone number.
+
+## Disclosures
+
+- **Account required**: full functionality requires a ReelLeaf account, created via WeChat scan on the [official website](https://reelleaf.huggzer.cn/).
+- **Network use**: the plugin communicates only with the ReelLeaf backend (`api.reelleaf.huggzer.cn`) over HTTPS to bind the installation and download your own cloud-inbox notes and attachments. See the [privacy notice](https://reelleaf.huggzer.cn/privacy-notice).
+- **Paid plans**: a free trial is available; paid plans unlock higher quotas.
+
+## Installation
+
+1. In Obsidian, open **Settings → Community plugins → Browse** and search for **ReelLeaf**.
+2. Install and enable the plugin.
+
+> Desktop only (`isDesktopOnly: true`).
+
+## Usage
+
+1. **Get a binding code**: open the ReelLeaf mini program or official account in WeChat and copy the one-time binding code (format `XXXXXXXX-123456`).
+2. **Bind the plugin**: in Obsidian, open **Settings → ReelLeaf**, paste the code, and click **Bind**. The code is submitted once and never stored.
+3. **Sync**: after binding, the plugin syncs your cloud inbox automatically. You can also run **Sync cloud inbox** from the command palette.
+4. **Unbind**: click **Unbind** in the plugin settings. The server-side token is revoked and local credentials are erased.
+
+## Content boundary
+
+ReelLeaf only processes public content that does not require bypassing access controls and that you are entitled to save. Private, paid, or login-walled content is not processed.
+
+## Links
+
+- Website: https://reelleaf.huggzer.cn/
+- Privacy notice: https://reelleaf.huggzer.cn/privacy-notice
+- Legal notice: https://reelleaf.huggzer.cn/legal-notice
+- Support: reelleaf@huggzer.cn
+
+## 中文说明
 
 映页（ReelLeaf）是一个内容沉淀服务：你在微信中把有权保存的公开链接或图片发送给映页，它完成提取、OCR、转写与整理，生成结构化 Markdown；本插件负责把云端收件箱中的笔记安全写入你的本地 Vault。
 
-## 功能
+- 自动同步：启动后自动拉取待同步笔记，每 5 分钟检查一次，网络恢复时指数退避重试。
+- 安全写入：笔记写入 `映页/YYYY-MM-DD/`，附件写入 `映页/_attachments/`；已存在的笔记不会被覆盖。
+- 附件校验：图片附件逐个 SHA-256 校验，失败不写入。
+- 幂等交付：重复同步不产生重复文件，不覆盖本地编辑。
+- 隐私边界：访问令牌仅保存在本地插件数据中。
 
-- **自动同步**：启动后自动拉取云端收件箱中的待同步笔记，之后每 5 分钟检查一次；网络恢复时自动重试（指数退避）。
-- **安全写入**：笔记写入 `映页/YYYY-MM-DD/` 目录，附件写入 `映页/_attachments/`；已存在的笔记不会被覆盖，冲突时自动追加任务后缀。
-- **附件校验**：图片附件逐个进行 SHA-256 完整性校验，校验失败的附件不会写入 Vault。
-- **幂等交付**：同一篇云端笔记重复同步时识别为已交付，不产生重复文件，也不会覆盖你的本地编辑。
-- **隐私边界**：访问令牌仅保存在本地插件数据中，不会显示或上传；网页端不会获得你的 OpenID、UnionID 或手机号。
+使用：在微信小程序中获取一次性绑定码 → 插件设置中粘贴并绑定 → 自动同步。命令面板中可使用「同步云端收件箱」手动触发。
 
-## 安装
-
-1. 在 Obsidian 设置中打开「第三方插件」→「社区插件市场」，搜索 **映页 ReelLeaf** 并安装。
-2. 启用插件。
-
-> 当前仅支持并验证桌面端（`isDesktopOnly: true`）。
-
-## 使用方法
-
-1. **获取绑定码**：在微信中打开映页小程序或服务号，进入账户页面获取一次性绑定码（格式为 `XXXXXXXX-123456`）。
-2. **绑定插件**：打开 Obsidian 设置 → 映页 ReelLeaf，粘贴绑定码并点击「绑定」。绑定码仅提交一次，不会保存到插件数据。
-3. **开始使用**：绑定成功后插件会自动同步云端收件箱。也可以使用命令面板中的「同步云端收件箱」手动触发。
-4. **解除绑定**：在插件设置中点击「解除绑定」，服务端令牌会被撤销，本地凭据会被清除。
-
-## 内容边界
-
-映页仅处理无需绕过访问控制、且你有权保存的公开内容。不解析私密、付费或登录后才可见的内容。
-
-## 相关链接
-
-- 官网：https://reelleaf.huggzer.cn/
-- 隐私说明：https://reelleaf.huggzer.cn/privacy-notice
-- 法律声明：https://reelleaf.huggzer.cn/legal-notice
-- 客服与反馈：reelleaf@huggzer.cn
-
-## 许可证
+## License
 
 [MIT](./LICENSE)
