@@ -197,6 +197,11 @@ function rewriteCloudAssetReferences(markdown, assetPaths) {
   return result;
 }
 
+function isUnauthorizedRequestError(error) {
+  const message = String(error?.message || error || "");
+  return Number(error?.status) === 401 || /\bstatus(?: code)?[: ]+401\b/i.test(message);
+}
+
 class CloudInboxSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -404,24 +409,35 @@ module.exports = class ReelLeafPlugin extends Plugin {
         },
       });
     } catch (error) {
-      const message = String(error?.message || error || "");
-      if (Number(error?.status) !== 401 && !/\bstatus(?: code)?[: ]+401\b/i.test(message)) {
-        throw error;
-      }
+      if (!isUnauthorizedRequestError(error)) throw error;
+    }
+    await this.clearLocalBinding(state.installationId, state.accessToken);
+    new Notice("当前 Vault 已解除绑定。");
+  }
+
+  async clearLocalBinding(expectedInstallationId, expectedAccessToken) {
+    const state = (await this.loadData()) || {};
+    if (
+      state.installationId !== expectedInstallationId ||
+      state.accessToken !== expectedAccessToken
+    ) {
+      return false;
     }
     const nextState = { ...state };
     delete nextState.installationId;
     delete nextState.accessToken;
     await this.saveData(nextState);
-    new Notice("当前 Vault 已解除绑定。");
+    return true;
   }
 
   async syncCloudInbox({ notify = true } = {}) {
+    let installationId;
+    let accessToken;
     try {
       const state = (await this.loadData()) || {};
       const apiBase = normalizeApiBase(state.apiBase || DEFAULT_API_BASE);
-      const installationId = state.installationId;
-      const accessToken = state.accessToken;
+      installationId = state.installationId;
+      accessToken = state.accessToken;
       if (typeof installationId !== "string" || typeof accessToken !== "string") {
         if (notify) new Notice("请先在映页插件设置中完成账户绑定。");
         return { ok: false, retryable: false, reason: "not_bound" };
@@ -511,6 +527,13 @@ module.exports = class ReelLeafPlugin extends Plugin {
       }
       return { ok: true, retryable: false, synced, created, preserved };
     } catch (error) {
+      if (isUnauthorizedRequestError(error)) {
+        const cleared = await this.clearLocalBinding(installationId, accessToken);
+        if (notify && cleared) {
+          new Notice("当前 Vault 的绑定已失效，请在插件设置中重新绑定。");
+        }
+        return { ok: false, retryable: false, reason: "binding_revoked" };
+      }
       console.error("Cloud inbox sync failed", error instanceof Error ? error.message : "unknown error");
       if (notify) {
         new Notice("云端收件箱同步失败，请检查网络与绑定状态后重试。");
