@@ -16,7 +16,7 @@ ReelLeaf is a content-capture service: you send public links or images you are e
 
 - **Account required**: full functionality requires a ReelLeaf account, created via WeChat scan on the [official website](https://reelleaf.huggzer.cn/).
 - **Network use**: the plugin communicates only with the ReelLeaf backend (`api.reelleaf.huggzer.cn`) over HTTPS to bind the installation and download your own cloud-inbox notes and attachments. See the [privacy notice](https://reelleaf.huggzer.cn/privacy-notice).
-- **Paid plans**: a free trial is available; paid plans unlock higher quotas.
+- **Plans**: a permanent Free tier (10 notes/month, 10 credits/month, 20 MB cloud storage, 1 plugin instance) is included with no card required; monthly and annual paid plans (Plus / Pro / Max, single purchase with no auto-renewal) unlock higher quotas.
 
 ## Installation
 
@@ -52,6 +52,7 @@ ReelLeaf only processes public content that does not require bypassing access co
 - 附件校验：图片附件逐个 SHA-256 校验，失败不写入。
 - 幂等交付：重复同步不产生重复文件，不覆盖本地编辑。
 - 隐私边界：访问令牌仅保存在本地插件数据中。
+- 资费：注册即享永久 Free 档（10 篇笔记/月、10 积分/月、20 MB 云端空间、1 个插件实例）；Plus / Pro / Max 提供月度与年度会员（单次购买，到期不自动续费），到期自动回退 Free 档。
 
 使用：在微信小程序中获取一次性绑定码 → 插件设置中粘贴并绑定 → 自动同步。命令面板中可使用「同步云端收件箱」手动触发。
 
